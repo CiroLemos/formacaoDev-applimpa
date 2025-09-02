@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id         String           @id @db.Uuid
+  nome       String
+  email      String           @unique
+  senha      String
+  admin      Boolean          @default(false)
+  progressos ProgressoCurso[]
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+}
+
+model Aula {
+  id         String          @id @db.Uuid
+  nome       String
+  video      String
+  duracao    Int
+  visivel    Boolean         @default(true)
+  ordem      Int
+  curso      Curso           @relation(fields: [cursoId], references: [id])
+  progressos ProgressoAula[]
+  cursoId    String          @db.Uuid
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+}
+
+model Curso {
+  id                String           @id @db.Uuid
+  nome              String
+  preco             Float
+  duracao           Int
+  quantidadeDeAulas Int
+  descricao         String
+  imagem            String
+  publicado         Boolean          @default(true)
+  aulas             Aula[]
+  progressos        ProgressoCurso[]
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+}
+
+model ProgressoCurso {
+  id            String          @id @db.Uuid
+  data          DateTime        @default(now())
+  dataConclusao DateTime?
+  aulas         ProgressoAula[]
+  usuario       Usuario         @relation(fields: [usuarioId], references: [id])
+  usuarioId     String          @db.Uuid
+  curso         Curso           @relation(fields: [cursoId], references: [id])
+  cursoId       String          @db.Uuid
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+}
+
+model ProgressoAula {
+  id               String         @id @db.Uuid
+  duracao          Int
+  dataInicio       DateTime?
+  dataConclusao    DateTime?
+  curso            ProgressoCurso @relation(fields: [progressoCursoId], references: [id])
+  progressoCursoId String         @db.Uuid
+  aula             Aula           @relation(fields: [aulaId], references: [id])
+  aulaId           String         @db.Uuid
+}
